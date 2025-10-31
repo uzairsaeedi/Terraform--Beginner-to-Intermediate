@@ -37,10 +37,15 @@ This Terraform project automates the deployment of:
 terraform-beginner-to-intermediate/
 │
 ├── Day-1/
-│   ├── main.tf          # S3 bucket and local file configuration
+│   ├── main.tf          # local file configuration
+│   ├── provider.tf          # region configuration
+│   ├── s3.tf          # S3 bucket configuration
+│   ├── terraform.tf          # provider configuration
 │
 ├── Day-2/
-│   ├── main.tf          # VPC, subnet, EC2, key pair, and security group
+│   ├── ec2.tf          # VPC, subnet, EC2, key pair, and security group
+│   ├── providers.tf          # region configuration
+│   ├── terraform.tf          # provider configuration
 │
 └── README.md            # Documentation file
 ```
@@ -155,7 +160,6 @@ In this step, we:
 ```bash
 cd Day-1
 terraform init
-terraform fmt
 terraform validate
 terraform plan
 terraform apply -auto-approve
@@ -185,12 +189,23 @@ In this step, we:
 - Created a **Key Pair**
 - Launched an **EC2 Instance**
 
+### 🔹 Generate SSH Key Pair (For EC2 Access)
+Before running the Terraform code, generate a new SSH key pair using the command below:
+
+```bash
+ssh-keygen -t rsa -b 2048 -f terra-key-ec2
+```
+This will generate:
+- `terra-key-ec2` → Private key (keep safe, used to connect to EC2)
+- `terra-key-ec2.pub` → Public key (uploaded to AWS via Terraform)
+
+Make sure both files exist in your project folder before proceeding.
+
 ### 🔹 Steps to Run
 
 ```bash
 cd Day-2
 terraform init
-terraform fmt
 terraform validate
 terraform plan
 terraform apply -auto-approve
@@ -264,6 +279,7 @@ By completing this project, you learned:
 - How to create and manage AWS infrastructure using Infrastructure as Code (IaC)
 - How to organize Terraform files modularly by day and purpose
 - How to securely launch an **EC2 instance** in a custom **VPC**
+- How to generate SSH key pairs for EC2 access
 
 ---
 
