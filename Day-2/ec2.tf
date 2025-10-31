@@ -105,18 +105,25 @@ resource aws_security_group my_security_group{
 }
 #ec2 instance
 resource "aws_instance" "my_instance" {
+  for_each = tomap({
+    ec2-automated-micro = "t2.micro",
+    ec2-automated-medium = "t2.medium"
+  })
+
+  depends_on = [ aws_security_group.my_security_group, aws_key_pair.my_key ]
   key_name = aws_key_pair.my_key.key_name
   subnet_id = aws_subnet.public_subnet.id
   vpc_security_group_ids = [aws_security_group.my_security_group.id]
-  instance_type = var.ec2_instance_type
+  instance_type = each.value
   ami = var.ec2_ami_id #ubuntu
+  user_data = file("install-nginx.sh")
   
   root_block_device {
-    volume_size = var.ec2_root_storage_size
+    volume_size = var.env == "prod" ? 20 : var.ec2_default_root_storage_size
     volume_type = "gp3"
   }
 
   tags = {
-    Name = "ec2-automated"
+    Name = each.key
   }
 }

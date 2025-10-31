@@ -1,7 +1,8 @@
 # Terraform directories
 .terraform/
 **/.terraform/*
-
+terra-key-ec2
+terra-key-ec2.pub
 # Local .terraform directories
 **/.terraform.*
 
