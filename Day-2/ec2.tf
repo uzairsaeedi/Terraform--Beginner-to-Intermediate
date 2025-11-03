@@ -54,7 +54,7 @@ resource aws_route_table_association public_assoc {
 }
 
 resource aws_security_group my_security_group{
-    name = "automate-sg"
+    name = "${var.env}-automate-sg"
     description = "This will add a TF generated security group"
     vpc_id = aws_vpc.my_vpc.id
 
@@ -100,7 +100,7 @@ resource aws_security_group my_security_group{
     }
 
     tags = {
-        Name = "automate-sg"
+        Name = "${var.env}-automate-sg"
     }
 }
 #ec2 instance
