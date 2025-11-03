@@ -1,7 +1,15 @@
-# ☁️ Terraform Beginner to Intermediate Project — By Muhammad Uzair Saeedi
+# ☁️ Terraform Beginner to Intermediate to Advance Project — By Muhammad Uzair Saeedi
 
-This repository demonstrates how to use **Terraform** to provision AWS infrastructure step-by-step — starting from basic S3 bucket creation to launching an EC2 instance within a custom VPC.  
-The project is divided into **Day-1** (S3 configuration) and **Day-2** (VPC + EC2 configuration).
+This repository demonstrates how to use **Terraform** to provision AWS infrastructure step-by-step — starting from basic S3 bucket creation to fully modular multi‑environment AWS deployments with Terraform state management using S3 & DynamoDB.
+
+The project is organized by **learning days**:
+
+| Day | Topic | Concepts Learned |
+|-----|------|------------------|
+| ✅ Day‑1 | Local File + S3 | Basic Terraform resources & providers |
+| ✅ Day‑2 | VPC + EC2 | Networking, EC2, Key Pair, Public subnet |
+| ✅ Day‑3 | Remote State (S3 + DynamoDB) | Terraform state locking & backend config |
+| ✅ Day‑4 | Terraform Modules + Multi‑Environment | Re‑usable modules, staging/prod infra |
 
 ---
 
@@ -9,288 +17,217 @@ The project is divided into **Day-1** (S3 configuration) and **Day-2** (VPC + EC
 1. [Project Overview](#-project-overview)
 2. [Folder Structure](#-folder-structure)
 3. [Tools and Requirements](#-tools-and-requirements)
-4. [Install AWS CLI](#-install-aws-cli)
-5. [Configure AWS Credentials](#-configure-aws-credentials)
-6. [Install Terraform](#-install-terraform)
-7. [Day 1 – S3 and Local File Setup](#-day-1--s3-and-local-file-setup)
-8. [Day 2 – VPC, Security Group, and EC2 Setup](#-day-2--vpc-security-group-and-ec2-setup)
-9. [Terraform Commands Reference](#-terraform-commands-reference)
-10. [Verifying Resources](#-verifying-resources)
-11. [Connecting to EC2 Instance](#-connecting-to-ec2-instance)
-12. [Cleanup Instructions](#-cleanup-instructions)
-13. [Learning Outcomes](#-learning-outcomes)
-14. [Author](#-author)
+4. [Day‑1 — Local + S3](#-day-1--local--s3-setup)
+5. [Day‑2 — VPC + EC2](#-day-2--vpc-security-group-and-ec2)
+6. [Day‑3 — Terraform State Backend](#-day-3--remote-terraform-state-management)
+7. [Day‑4 — Terraform Modules + Environments](#-day-4--terraform-modules--multi-environment-infra)
+8. [Commands Reference](#-terraform-commands-reference)
+9. [Cleanup](#-cleanup-instructions)
+10. [Learning Outcomes](#-learning-outcomes)
+11. [Author](#-author)
 
 ---
 
 ## 🌍 Project Overview
 
-This Terraform project automates the deployment of:
-- **Day 1:** AWS S3 bucket and local file creation.
-- **Day 2:** Complete AWS VPC setup, including subnet, internet gateway, route table, security group, key pair, and EC2 instance.
+This Terraform project automates deployment from **Beginner level to Advance Practical Terraform Workflows**:
+
+- ✅ Local File & S3 bucket
+- ✅ Custom VPC, Subnet, EC2, Key‑pair
+- ✅ Terraform Backend using **S3 + DynamoDB**
+- ✅ Terraform **VPC module**
+- ✅ Multi‑environment Infra (Dev, Staging, Prod)
+- ✅ Reusable Module for Infra deployment
 
 ---
 
 ## 📁 Folder Structure
 
 ```
-terraform-beginner-to-intermediate/
+terraform-beginner-to-intermediate-advanced/
 │
 ├── Day-1/
-│   ├── main.tf          # local file configuration
-│   ├── provider.tf          # region configuration
-│   ├── s3.tf          # S3 bucket configuration
-│   ├── terraform.tf          # provider configuration
+│   ├── main.tf
+│   ├── provider.tf
+│   ├── s3.tf
+│   ├── terraform.tf
 │
 ├── Day-2/
-│   ├── ec2.tf          # VPC, subnet, EC2, key pair, and security group
-│   ├── providers.tf          # region configuration
-│   ├── terraform.tf          # provider configuration
+│   ├── ec2.tf
+│   ├── providers.tf
+│   ├── terraform.tf
 │
-└── README.md            # Documentation file
+├── Day-3/
+│   ├── dynamodb.tf
+│   ├── s3.tf
+│   ├── provider.tf
+│   ├── terraform.tf
+│
+├── Day-4/
+│   ├── variables.tf
+│   ├── vpc.tf
+│   ├── terraform.tf
+│   ├── provider.tf
+│   │
+│   └── terraform-modules-app/
+│       ├── main.tf
+│       ├── terraform.tf
+│       ├── provider.tf
+│       │
+│       └── infra-app/
+│           ├── ec2.tf
+│           ├── s3.tf
+│           ├── dynamodb.tf
+│           ├── variables.tf
+│
+└── README.md
 ```
 
 ---
 
-## 🧰 Tools and Requirements
+## 🛠️ Tools and Requirements
 
-Before you begin, make sure you have the following installed:
-
-- ✅ [AWS Account](https://aws.amazon.com/)
-- ✅ [AWS CLI](https://aws.amazon.com/cli/)
-- ✅ [Terraform](https://developer.hashicorp.com/terraform/downloads)
-- ✅ [Git](https://git-scm.com/)
-- ✅ A public SSH key file (`terra-key-ec2.pub`) for EC2 access
+- ✅ AWS Account
+- ✅ AWS CLI Installed & Configured (`aws configure`)
+- ✅ Terraform Installed
+- ✅ SSH Key for EC2 (`terra-key-ec2.pub`)
 
 ---
 
-## 💻 Install AWS CLI
+## ☁️ Day‑1 — Local + S3 Setup
 
-### 🔹 For Windows
-Download and install from:
-👉 [AWS CLI MSI Installer](https://awscli.amazonaws.com/AWSCLIV2.msi)
-
-### 🔹 For macOS
-```bash
-brew install awscli
-```
-
-### 🔹 For Ubuntu / Linux
-```bash
-sudo apt update
-sudo apt install awscli -y
-```
-
-### ✅ Verify Installation
-```bash
-aws --version
-```
-Example output:
-```
-aws-cli/2.17.0 Python/3.11.0 Linux/5.15.0-1030-aws botocore/2.17.0
-```
-
----
-
-## 🔑 Configure AWS Credentials
-
-Run the following command:
-```bash
-aws configure
-```
-
-Enter your credentials:
-```
-AWS Access Key ID [None]: <your-access-key>
-AWS Secret Access Key [None]: <your-secret-key>
-Default region name [None]: us-east-1
-Default output format [None]: json
-```
-
-Verify your configuration:
-```bash
-cat ~/.aws/credentials
-```
-
-Example:
-```
-[default]
-aws_access_key_id = AKIAxxxxxxx
-aws_secret_access_key = wJalrXUtnxxxxxxx
-```
-
----
-
-## 🛠️ Install Terraform
-
-### 🔹 For Windows
-Download from:
-👉 [Terraform Windows Installer](https://developer.hashicorp.com/terraform/downloads)
-
-### 🔹 For macOS
-```bash
-brew tap hashicorp/tap
-brew install hashicorp/tap/terraform
-```
-
-### 🔹 For Ubuntu / Linux
-```bash
-sudo apt update && sudo apt install -y gnupg software-properties-common curl
-curl -fsSL https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
-echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
-sudo apt update && sudo apt install terraform -y
-```
-
-### ✅ Verify Installation
-```bash
-terraform -version
-```
-
----
-
-## ☁️ Day 1 — S3 and Local File Setup
-
-In this step, we:
-- Created a local file `automated.txt`
-- Configured AWS provider
-- Created an S3 bucket named `terraform-beginer-to-intermediate`
-
-### 🔹 Steps to Run
-
+Commands:
 ```bash
 cd Day-1
 terraform init
-terraform validate
 terraform plan
 terraform apply -auto-approve
 ```
 
-### ✅ Resources Created
-- `local_file.my_file`
-- `aws_s3_bucket.my_bucket`
+Creates:
 
-### 🧾 Output
-Local file `automated.txt` created with text:
-```
-Terraform by Uzair Day 1
-```
-S3 bucket successfully created in AWS.
+| Resource | Description |
+|--------|------------|
+| `local_file` | Creates a local file |
+| `aws_s3_bucket` | Creates S3 bucket |
 
 ---
 
-## 🌐 Day 2 — VPC, Security Group, and EC2 Setup
+## 🌐 Day‑2 — VPC, Security Group and EC2
 
-In this step, we:
-- Created a **Custom VPC**
-- Created a **Public Subnet**
-- Added an **Internet Gateway**
-- Configured a **Route Table**
-- Created a **Security Group** with open inbound ports (22, 80, 443, 8000)
-- Created a **Key Pair**
-- Launched an **EC2 Instance**
-
-### 🔹 Generate SSH Key Pair (For EC2 Access)
-Before running the Terraform code, generate a new SSH key pair using the command below:
-
-```bash
-ssh-keygen -t rsa -b 2048 -f terra-key-ec2
-```
-This will generate:
-- `terra-key-ec2` → Private key (keep safe, used to connect to EC2)
-- `terra-key-ec2.pub` → Public key (uploaded to AWS via Terraform)
-
-Make sure both files exist in your project folder before proceeding.
-
-### 🔹 Steps to Run
-
+Commands:
 ```bash
 cd Day-2
 terraform init
-terraform validate
-terraform plan
 terraform apply -auto-approve
 ```
 
-### ✅ Resources Created
-| Resource Type | Name |
-|----------------|------|
-| VPC | uzair-custom-vpc |
-| Subnet | my-public-subnet |
-| Internet Gateway | my-igw |
-| Route Table | my-public-rt |
-| Security Group | automate-sg |
-| EC2 Instance | ec2-automated |
-| Key Pair | terra-key-ec2 |
+Creates:
+- Custom VPC
+- Public subnet
+- IGW + Route Table
+- Security Group
+- Key‑pair
+- EC2 instance
+
+SSH:
+```bash
+ssh -i "terra-key-ec2" ubuntu@<EC2_PUBLIC_IP>
+```
+
+---
+
+## 🛑 Day‑3 — Remote Terraform State Management
+
+Day‑3 introduces:
+
+| Component | Purpose |
+|---------|--------|
+| S3 Bucket | Stores Terraform state |
+| DynamoDB | State locking (prevents corruption) |
+
+Commands:
+```bash
+cd Day-3
+terraform init
+terraform apply -auto-approve
+```
+
+---
+
+## 🏗️ Day‑4 — Terraform Modules + Multi‑Environment Infra
+
+### ✅ Uses Terraform Registry VPC Module
+
+Creates:
+- VPC
+- Public + Private Subnets
+- NAT + VPN
+
+### ✅ Multi‑Environment Structure
+
+Environments:
+- `dev`
+- `staging`
+- `prod`
+
+Each env creates:
+- EC2 Instances
+- S3 Bucket
+- DynamoDB Table
+- Key Pair
+- Security Group
+
+Run:
+```bash
+cd Day-4/terraform-modules-app
+terraform init
+terraform apply -auto-approve
+```
 
 ---
 
 ## 🧱 Terraform Commands Reference
 
 | Command | Description |
-|----------|--------------|
-| `terraform init` | Initialize Terraform directory and download providers |
-| `terraform fmt` | Format Terraform files |
-| `terraform validate` | Validate configuration syntax |
-| `terraform plan` | Preview resources before creation |
-| `terraform apply` | Create or modify infrastructure |
-| `terraform show` | Show current state details |
-| `terraform state list` | List managed resources |
-| `terraform destroy` | Delete all resources created by Terraform |
-
----
-
-## 🔍 Verifying Resources
-
-After applying the configurations:
-- Go to **AWS Console → S3** → Confirm `terraform-beginer-to-intermediate` bucket
-- Go to **VPC Dashboard** → Confirm your custom VPC and subnet
-- Go to **EC2 Dashboard** → Verify instance named `ec2-automated`
-
----
-
-## 🔐 Connecting to EC2 Instance
-
-1. Copy the EC2 **Public IP** from AWS Console.
-2. Run the following command:
-```bash
-ssh -i "terra-key-ec2" ubuntu@<EC2_PUBLIC_IP>
-```
-3. Once connected, you should see:
-```
-Welcome to Ubuntu 20.04 LTS
-```
+|--------|-------------|
+| `terraform init` | Initialize |
+| `terraform plan` | Preview changes |
+| `terraform apply` | Apply infra |
+| `terraform destroy` | Delete infra |
+| `terraform state list` | List state objects |
 
 ---
 
 ## 🧹 Cleanup Instructions
 
-To delete all created resources and avoid AWS charges:
 ```bash
 terraform destroy -auto-approve
 ```
+
+> Run destroy inside **each day's folder** separately
 
 ---
 
 ## 🏷️ Learning Outcomes
 
-By completing this project, you learned:
-- How to install and configure **AWS CLI**
-- How to install and use **Terraform**
-- How to create and manage AWS infrastructure using Infrastructure as Code (IaC)
-- How to organize Terraform files modularly by day and purpose
-- How to securely launch an **EC2 instance** in a custom **VPC**
-- How to generate SSH key pairs for EC2 access
+You learned how to:
+
+✅ Install & configure AWS CLI  
+✅ Use Terraform providers & resources  
+✅ Deploy VPC, EC2, S3, IAM, Subnets, SG  
+✅ Configure **remote state & locking**  
+✅ Work with **Terraform modules**  
+✅ Build **multi‑environment infra**  
+
+🚀 **You have completed an end‑to‑end real‑world Terraform project**
 
 ---
 
 ## 👨‍💻 Author
 
-**Name:** Muhammad Uzair Saeedi  
-**Project:** Terraform Beginner to Intermediate  
-**Tools Used:** Terraform, AWS (S3, EC2, VPC), CLI  
-**Region:** `us-east-1`  
-**Level:** Beginner → Intermediate  
+**Muhammad Uzair Saeedi**  
+Terraform | AWS | IaC Automation  
+Region: `us-east-1`  
 
----
-
-### 🚀 “Automate Everything with Terraform — Simplify Your Cloud Journey” 🌍
+> “Automate Everything with Terraform — Simplify Your Cloud Journey” 🌍
