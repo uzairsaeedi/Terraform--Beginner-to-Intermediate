@@ -1,1 +1,0 @@
-Terraform by Uzair Day 1

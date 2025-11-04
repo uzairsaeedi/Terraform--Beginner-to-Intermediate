@@ -16,7 +16,7 @@ resource aws_default_vpc default {
 resource aws_security_group my_security_group{
     name = "${var.env}-infra-app-sg"
     description = "This will add a TF generated security group"
-    vpc_id = aws_vpc.my_vpc.id
+    vpc_id = aws_default_vpc.default.id
 
     ingress {
         from_port = 22
@@ -68,7 +68,6 @@ resource "aws_instance" "my_instance" {
 
   depends_on = [ aws_security_group.my_security_group, aws_key_pair.my_key ]
   key_name = aws_key_pair.my_key.key_name
-  subnet_id = aws_subnet.public_subnet.id
   vpc_security_group_ids = [aws_security_group.my_security_group.id]
   instance_type = var.instance_type
   ami = var.ec2_ami_id #ubuntu
